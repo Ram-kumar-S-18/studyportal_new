@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join StudyPortal | Create Account</title>
+    <link rel="icon" type="image/svg+xml" href="book_emoji.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- Animated Background -->
+    <div class="background-mesh">
+        <div class="mesh-blob blob-1"></div>
+        <div class="mesh-blob blob-2"></div>
+        <div class="mesh-blob blob-3"></div>
+    </div>
+
+    <!-- Sign Up View -->
+    <main id="signup-view" class="view-container active">
+        <div class="login-card glass-panel floating">
+            <div class="login-header">
+                <h1 class="portal-logo">Join<span class="gradient-text">Portal</span></h1>
+                <p class="subtitle">Create your access credentials</p>
+            </div>
+
+            <form id="signup-form">
+                <div class="input-group">
+                    <i data-lucide="user" class="input-icon"></i>
+                    <input type="text" placeholder="Choose Username (Display Name)" class="glass-input" required>
+                </div>
+                <div class="input-group">
+                    <i data-lucide="lock" class="input-icon"></i>
+                    <input type="password" placeholder="Choose Password" class="glass-input" required>
+                </div>
+
+                <button type="submit" class="btn-primary glow-on-hover">
+                    Register Account
+                    <i data-lucide="user-plus" class="btn-icon"></i>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <p class="restricted-note">
+                    Already have access? <a href="index.html" class="text-link">Login</a>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        const signupForm = document.getElementById('signup-form');
+
+        if (signupForm) {
+            signupForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const username = signupForm.querySelector('input[type="text"]').value;
+                const password = signupForm.querySelector('input[type="password"]').value;
+                const submitBtn = signupForm.querySelector('button[type="submit"]');
+
+                const originalBtnText = submitBtn.innerHTML;
+                submitBtn.innerHTML = 'Registering...';
+                submitBtn.disabled = true;
+
+                // --- Helper: Save to LocalStorage ---
+                function saveUserLocally(user) {
+                    const users = JSON.parse(localStorage.getItem('studyPortalUsers') || '[]');
+                    if (users.find(u => u.username === user.username)) {
+                        return { success: false, message: 'Username already exists (Local)' };
+                    }
+                    users.push(user);
+                    localStorage.setItem('studyPortalUsers', JSON.stringify(users));
+                    return { success: true };
+                }
+
+                try {
+                    // Try connecting to backend first
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 2000); // 2s timeout
+
+                    const response = await fetch('http://localhost:3000/api/signup', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password }),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        alert('Registration Successful! Please login.');
+                        window.location.href = 'index.html';
+                    } else {
+                        alert('Registration Failed: ' + data.message);
+                    }
+                } catch (error) {
+                    console.warn('Backend unreachable, falling back to LocalStorage:', error);
+
+                    // Fallback to LocalStorage
+                    const result = saveUserLocally({ username, password });
+                    if (result.success) {
+                        alert('Registration Successful (Offline Mode)! Please login.');
+                        window.location.href = 'index.html';
+                    } else {
+                        alert('Registration Failed: ' + result.message);
+                    }
+                } finally {
+                    submitBtn.innerHTML = originalBtnText;
+                    submitBtn.disabled = false;
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

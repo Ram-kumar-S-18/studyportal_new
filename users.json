@@ -1,0 +1,34 @@
+[
+    {
+        "username": "admin",
+        "password": "password123"
+    },
+    {
+        "username": "student1",
+        "password": "learn2025"
+    },
+    {
+        "username": "testuser123",
+        "password": "Password123!"
+    },
+    {
+        "username": "finaltest",
+        "password": "Password123!"
+    },
+    {
+        "username": "Ramkumar",
+        "password": "ram31"
+    },
+    {
+        "username": "Ramkumar ",
+        "password": "ram31"
+    },
+    {
+        "username": "newuser2",
+        "password": "Password123!"
+    },
+    {
+        "username": "user11",
+        "password": "pass11"
+    }
+]
