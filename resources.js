@@ -16,7 +16,7 @@ const resources = [
         type: "Course",
         category: "CS Foundations",
         link: "https://www.nand2tetris.org/",
-        youtube: "https://www.youtube.com/watch?v=IlPj5Rha2yI&list=PLrRwRngnZkXlRpopHgL7e8vJd91r_esK_",
+        youtube: "https://www.youtube.com/watch?v=LqirVc5SlW0&list=PLrDd_kMiAuNmSb-CKWQqq9oBFN_KNMTaI",
         icon: "cpu",
         gradient: "gradient-2"
     },
@@ -514,3 +514,4 @@ if (typeof module !== 'undefined' && module.exports) {
 } else {
     window.resources = resources;
 }
+
